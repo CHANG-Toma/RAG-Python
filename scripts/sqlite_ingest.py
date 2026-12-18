@@ -1,5 +1,4 @@
 from sqlitesearch import TextSearchIndex
-
 from rag.config import DATA_DIR, DB_PATH
 from rag.ingest import load_faq_data
 

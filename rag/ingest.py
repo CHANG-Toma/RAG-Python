@@ -23,9 +23,6 @@ def load_faq_data():
 
 
 def build_index(documents):
-    engine = Index(
-        text_fields=["question", "answer", "section"],
-        keyword_fields=["repository"],
-    )
+    engine = Index(text_fields=["question", "answer", "section"], keyword_fields=["repository"])
     engine.fit(documents)
     return engine
