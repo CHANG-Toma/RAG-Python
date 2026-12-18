@@ -1,12 +1,15 @@
-from pathlib import Path
-
 from sqlitesearch import TextSearchIndex
 
-from ingest import load_faq_data
+from rag.config import DATA_DIR, DB_PATH
+from rag.ingest import load_faq_data
 
-db_path = Path(__file__).resolve().parent / "faq.db"
-if db_path.exists():
-    raise SystemExit("faq.db existe déjà. Choisissez un nouveau fichier pour réindexer.")
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+if DB_PATH.exists():
+    raise SystemExit(
+        f"{DB_PATH.name} existe déjà dans data/. "
+        "Supprimez-le ou choisissez un nouveau fichier pour réindexer."
+    )
 
 documents = [doc for doc in load_faq_data() if doc["repository"] == "ia"]
 if not documents:
@@ -15,11 +18,12 @@ if not documents:
 index = TextSearchIndex(
     text_fields=["question", "answer", "section"],
     keyword_fields=["repository"],
-    db_path=str(db_path),
+    db_path=str(DB_PATH),
 )
 try:
     for doc in documents:
         index.add(doc)
     print("Documents indexés :", index.count())
+    print("Base créée :", DB_PATH)
 finally:
     index.close()

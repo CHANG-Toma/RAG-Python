@@ -1,23 +1,21 @@
 import os
-from pathlib import Path
 
-from dotenv import load_dotenv
 from groq import Groq
 from sqlitesearch import TextSearchIndex
 
-from rag_helper import FAQAssistant
+from rag.config import DB_PATH, load_env
+from rag.helper import FAQAssistant
 
-root = Path(__file__).resolve().parent
-load_dotenv(root / ".env")
-db_path = root / "faq.db"
-if not db_path.is_file():
-    raise SystemExit("Exécutez d'abord sqlite_ingest.py.")
+load_env()
+
+if not DB_PATH.is_file():
+    raise SystemExit("Exécutez d'abord : uv run python scripts/sqlite_ingest.py")
 
 llm_client = Groq()
 index = TextSearchIndex(
     text_fields=["question", "answer", "section"],
     keyword_fields=["repository"],
-    db_path=str(db_path),
+    db_path=str(DB_PATH),
 )
 try:
     assistant = FAQAssistant(
